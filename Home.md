@@ -71,7 +71,7 @@ Partial templates are prefixed with `p`.
 
 One or more 'root' words follow the prefixes. These use Pascal case, with longer words abbreviated. If a word is abbreviated once, it is abbreviated always, and always in the same way. To avoid confusion, neither 'producer' nor 'product' is abbreviated. When multiple words are included, the most general or basic of those words (often a noun) comes first. Qualifiers (often adjectives or adverbs) follow that word:
 
-```
+```js
 pIDsBlock
 ```
 
@@ -79,7 +79,7 @@ This makes like objects easier to compare, since they begin with the same word.
 
 Functions are often named with a verb and a (grammatical) object. When this done, the verb (followed by any verb-specific qualifiers) comes first, then an underscore, then the object (followed by its own qualifiers) targeted by the verb:
 
-```
+```js
 wDeliv_ItPriceFix
 ```
 
@@ -87,7 +87,7 @@ Boolean variables typically begin with `Ck`. Date/time variables begin with `Whe
 
 Field names are sometimes suffixed with the table name when they are likely to be confused with fields in joined tables:
 
-```
+```js
 NameLoc
 ```
 
@@ -130,7 +130,7 @@ Naturally, with adequate configuration, you should be able to run `shopeatlocal`
 
 However, for reasons outlined in `wExecPrep_ConnBase`, I found it necessary to wrap _mysql2_ in a custom API, defined in `Db.js`. That module exports a database connection object named `Conn`, which contains `wExec` and `wExecPrep` functions that run SQL queries:
 
-```
+```js
 const gDb = require("./Db");
 
 async function wDtlsZone(aIDZone) {
@@ -145,7 +145,7 @@ async function wDtlsZone(aIDZone) {
 
 The module also exports a function `wConnNew` that creates new connection objects, which can be used to implement transactions:
 
-```
+```js
 const oConn = await gDb.wConnNew();
 await oConn.wTransact();
 try {
@@ -199,7 +199,7 @@ I did create two stored procedures (`ItCard_Add` and `ItCart_Upd`) that contain 
 
 At one point, I used a number of triggers to compile and store summary data, such as account balances. Having done that, I added the `CkDisabTrig` field to `StApp` so that triggers could include a check that would allow them to be globally disabled:
 
-```
+```sql
 Proc: BEGIN
   DECLARE oCkDisabTrig TINYINT;
   SELECT CkDisabTrig FROM StApp INTO oCkDisabTrig;
@@ -243,7 +243,7 @@ Often this structuring is accomplished manually, with a loop. In this example, a
 
 is structured into an array `oCats` of category records:
 
-```
+```js
 const oCats = [];
 let oCatLast = null;
 for (const oRow of oRows) {
@@ -268,7 +268,7 @@ for (const oRow of oRows) {
 
 Each `oCats` record now contains properties `IDCat` and `NameCat`, plus the new `Subcats` array. Each `Subcats` record contains `IDSubcat` and `NameSubcat`:
 
-```
+```js
 [
   {
     IDCat: 10,
@@ -294,7 +294,7 @@ Sometimes these loops also aggregate detail data within master records.
 
 Simple structuring can also be performed with the `Struct` function within `Util.js`:
 
-```
+```js
 const oSpecs = [
   {
     Props: ["IDCat", "NameCat"],
@@ -376,13 +376,13 @@ For example, the `pRowTblVtyShop` partial needs `CredUser` to determine whether 
 
 Eventually, I chose to copy the necessary root properties into the top-level context for the compiled view, even though they would not ordinarily be found there. In the partials, I used `hCkOr` to check both levels:
 
-```
+```js
 (hCkOr @root.CredUser CredUser)
 ```
 
 Later, I created the `hPropCurrOrRoot` helper which does this automatically:
 
-```
+```js
 (hPropCurrOrRoot "CredUser")
 ```
 
@@ -400,7 +400,7 @@ It is often necessary to disable specific form fields, sometimes in response to 
 
 The system starts with a function called `FldsDisab`, which is defined in the form controller module. The function may receive whatever parameters it needs to make disablement decisions. It returns an object with zero or more properties, these having names that correspond to field names in the form:
 
-```
+```js
 function FldsDisab(aResp) {
   const oFlds = {};
 
@@ -418,13 +418,13 @@ A field is disabled simply by referencing it in the returned object. A disableme
 
 In the GET controller, the `FldsDisab` object is assigned to a `locals` property called `FldsDisab`:
 
-```
+```js
 aResp.locals.FldsDisab = FldsDisab(aResp);
 ```
 
 Then, in the view template, the field can be selectively disabled with the `hAttrFldDisab` view helper:
 
-```
+```html
 <select name="CdStaff" value="{{CdStaff}}" {{hAttrFldDisab "CdStaff"}}
   class="custom-select col-md">
   ...
@@ -440,7 +440,7 @@ If a disablement reason is expected, it can be placed in the view by passing the
 
 Within the POST controller, the same `FldsDisab` object can be used to ignore fields when validating and storing user input:
 
-```
+```js
 const oFldsDisab = FldsDisab(aResp);
 await gForm.wExec(aReq.body, oFlds, oFldsDisab);
 ```
@@ -531,7 +531,7 @@ Note that all the queries in a transaction must use the same database connection
 
 Also, though joined records are locked when the containing query specifies `FOR SHARE` or `FOR UPDATE`, records selected within a subquery are [not](https://dev.mysql.com/doc/refman/8.0/en/innodb-locking-reads.html) locked automatically, even though they affect the scope of the `SELECT` much the way joins do. For this reason, the lock must be repeated in the subquery:
 
-```
+```sql
 SELECT Vty.QtyOffer, IFNULL(zItCartVty.QtyProm, 0) AS QtyProm
 FROM Vty
 LEFT JOIN (
@@ -691,14 +691,14 @@ Various checks can be performed to ensure that the application is running correc
 
 - **Check the NGINX standard output and error logs**, with:
 
-```
+```bash
 sudo less /var/log/nginx/access.log
 sudo less /var/log/nginx/error.log
 ```
 
 - **Check the `shopeatlocal` status in _pm2_**, with:
 
-```
+```bash
 pm2 status
 ```
 
@@ -706,7 +706,7 @@ pm2 status
 
 - **Verify the remote backups**, which IFC stores at [rsync.net](https://www.rsync.net/). When logged-in to the user account, these can be listed with:
 
-```
+```bash
 ssh USER@USER.rsync.net ls -Rl
 ```
 
@@ -714,13 +714,13 @@ after replacing _USER_ with the _rsync.net_ account name.
 
 `shopeatlocal` can be restarted with:
 
-```
+```bash
 pm2 restart IFCOM
 ```
 
 The droplet can be restarted with:
 
-```
+```bash
 shutdown -r now
 ```
 
@@ -736,13 +736,13 @@ I added `Log` and `Err` functions to the request object. `Log` records messages 
 
 On the IFC servers, I configured NGINX to display a simple 'service unavailable' page when `shopeatlocal` is down for maintenance. Within the project, the page is found here:
 
-```
+```bash
 Extra/503.html
 ```
 
 Though it is stored in the project, it is necessarily not part of the app. NGINX will display the page if it finds it at this location on the server:
 
-```
+```bash
 /home/ifcom/down/503.html
 ```
 
@@ -750,13 +750,13 @@ Note that `down` is a sibling to the `app` folder, which corresponds to the proj
 
 I display or hide the maintenance page by changing the name of the folder that contains `503.html`. To hide the page:
 
-```
+```bash
 mv down up
 ```
 
 To display it again:
 
-```
+```bash
 mv up down
 ```
 
