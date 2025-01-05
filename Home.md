@@ -1,8 +1,8 @@
-Welcome to `shopeatlocal`, an online marketplace that connects food producers with buyers. The project is spearheaded and maintained by [Cultivate Local Food Connections](https://cultivatefoodconnections.org/) with the vision of reducing the distance between farms and the tables where we eat.
+Welcome to `shopeatlocal`, an online marketplace that connects food producers with buyers. The project is spearheaded and maintained by [Cultivate Local Food Connections](https://cultivatefoodconnections.org/), with the vision of reducing the distance between farms and the tables where we eat.
 
 The project was originally developed by [Antefix Consulting](https://www.antefix-consulting.com) for the Iowa Food Foundation (IFF) and the Iowa Food Cooperative (IFC). Since then the project has been open-sourced; it is now maintained by Neonjelly Studio ([@holcz](https://github.com/holcz) and [@akoshochrein](https://github.com/akoshochrein)).
 
-Please visit the upstream [shopeatlocal](https://github.com/foodfoundation/shopeatlocal) repository to contribute to this project.
+Please visit the real [shopeatlocal](https://github.com/foodfoundation/shopeatlocal) repository to contribute.
 
 
 # Tech stack
@@ -113,12 +113,12 @@ In your `Cfg.js` file, simply set up the `Db` object:
 
 ```js
 export const Db = {
-	host: "localhost",
-	port: 3306,
-	user: "root",
-	password: "",
-	insecureAuth: true,
-	database: "shopeatlocal",
+  host: "localhost",
+  port: 3306,
+  user: "root",
+  password: "",
+  insecureAuth: true,
+  database: "shopeatlocal",
 };
 ```
 
@@ -134,12 +134,12 @@ However, for reasons outlined in `wExecPrep_ConnBase`, I found it necessary to w
 const gDb = require("./Db");
 
 async function wDtlsZone(aIDZone) {
-	const oSQL = "SELECT * FROM DtlZone WHERE IDZone = :IDZone";
-	const oParams = {
-		IDZone: aIDZone
-	};
-	const [oRows] = await gDb.Conn.wExecPrep(oSQL, oParams);
-	return oRows;
+  const oSQL = "SELECT * FROM DtlZone WHERE IDZone = :IDZone";
+  const oParams = {
+    IDZone: aIDZone
+  };
+  const [oRows] = await gDb.Conn.wExecPrep(oSQL, oParams);
+  return oRows;
 }
 ```
 
@@ -149,23 +149,23 @@ The module also exports a function `wConnNew` that creates new connection object
 const oConn = await gDb.wConnNew();
 await oConn.wTransact();
 try {
-	let oSQL = "DELETE FROM DtlZone WHERE IDZone = :IDZone";
-	const oParams = {
-		IDZone: aIDZone
-	};
-	await oConn.wExecPrep(oSQL, oParams);
+  let oSQL = "DELETE FROM DtlZone WHERE IDZone = :IDZone";
+  const oParams = {
+    IDZone: aIDZone
+  };
+  await oConn.wExecPrep(oSQL, oParams);
 
-	oSQL = "DELETE FROM Zone WHERE IDZone = :IDZone";
-	await oConn.wExecPrep(oSQL, oParams);
+  oSQL = "DELETE FROM Zone WHERE IDZone = :IDZone";
+  await oConn.wExecPrep(oSQL, oParams);
 
-	await oConn.wCommit();
+  await oConn.wCommit();
 }
 catch (aErr) {
-	await oConn.wRollback();
-	throw aErr;
+  await oConn.wRollback();
+  throw aErr;
 }
 finally {
-	oConn.Release();
+  oConn.Release();
 }
 ```
 
@@ -201,13 +201,13 @@ At one point, I used a number of triggers to compile and store summary data, suc
 
 ```
 Proc: BEGIN
-	DECLARE oCkDisabTrig TINYINT;
-	SELECT CkDisabTrig FROM StApp INTO oCkDisabTrig;
-	IF (oCkDisabTrig = 1) THEN
-		LEAVE Proc;
-	END IF;
+  DECLARE oCkDisabTrig TINYINT;
+  SELECT CkDisabTrig FROM StApp INTO oCkDisabTrig;
+  IF (oCkDisabTrig = 1) THEN
+    LEAVE Proc;
+  END IF;
 
-	...
+  ...
 END
 ```
 
@@ -247,22 +247,22 @@ is structured into an array `oCats` of category records:
 const oCats = [];
 let oCatLast = null;
 for (const oRow of oRows) {
-	// Add category element:
-	if (!oCatLast || (oRow.IDCat !== oCatLast.IDCat)) {
-		oCatLast = {
-			IDCat: oRow.IDCat,
-			NameCat: oRow.NameCat,
-			Subcats: []
-		};
-		oCats.push(oCatLast);
-	}
+  // Add category element:
+  if (!oCatLast || (oRow.IDCat !== oCatLast.IDCat)) {
+    oCatLast = {
+      IDCat: oRow.IDCat,
+      NameCat: oRow.NameCat,
+      Subcats: []
+    };
+    oCats.push(oCatLast);
+  }
 
-	// Add subcategory element:
-	const oSubcat = {
-		IDSubcat: oRow.IDSubcat,
-		NameSubcat: oRow.NameSubcat
-	};
-	oCatLast.Subcats.push(oSubcat);
+  // Add subcategory element:
+  const oSubcat = {
+    IDSubcat: oRow.IDSubcat,
+    NameSubcat: oRow.NameSubcat
+  };
+  oCatLast.Subcats.push(oSubcat);
 }
 ```
 
@@ -270,23 +270,23 @@ Each `oCats` record now contains properties `IDCat` and `NameCat`, plus the new 
 
 ```
 [
-	{
-		IDCat: 10,
-		NameCat: 'Fruit',
-		Subcats: [
-			{ IDSubcat: 101, NameSubcat: 'Apples' },
-			{ IDSubcat: 102, NameSubcat: 'Pears' }
-		]
-	},
-	{
-		IDCat: 20,
-		NameCat: 'Vegetables',
-		Subcats: [
-			{ IDSubcat: 201, NameSubcat: 'Tomatoes' },
-			{ IDSubcat: 202, NameSubcat: 'Onions' },
-			{ IDSubcat: 203, NameSubcat: 'Carrots' }
-		]
-	}
+  {
+    IDCat: 10,
+    NameCat: 'Fruit',
+    Subcats: [
+      { IDSubcat: 101, NameSubcat: 'Apples' },
+      { IDSubcat: 102, NameSubcat: 'Pears' }
+    ]
+  },
+  {
+    IDCat: 20,
+    NameCat: 'Vegetables',
+    Subcats: [
+      { IDSubcat: 201, NameSubcat: 'Tomatoes' },
+      { IDSubcat: 202, NameSubcat: 'Onions' },
+      { IDSubcat: 203, NameSubcat: 'Carrots' }
+    ]
+  }
 ]
 ```
 
@@ -296,14 +296,14 @@ Simple structuring can also be performed with the `Struct` function within `Util
 
 ```
 const oSpecs = [
-	{
-		Props: ["IDCat", "NameCat"],
-		NameKey: "IDCat",
-		NameChild: "Subcats"
-	},
-	{
-		Props: ["IDSubcat", "NameSubcat"]
-	}
+  {
+    Props: ["IDCat", "NameCat"],
+    NameKey: "IDCat",
+    NameChild: "Subcats"
+  },
+  {
+    Props: ["IDSubcat", "NameSubcat"]
+  }
 ];
 const oCats = gUtil.Struct(oRows, oSpecs);
 ```
@@ -402,15 +402,15 @@ The system starts with a function called `FldsDisab`, which is defined in the fo
 
 ```
 function FldsDisab(aResp) {
-	const oFlds = {};
+  const oFlds = {};
 
-	if (aResp.locals.CkSelImperUserSelf)
-		oFlds.CdStaff = { Msg: "You cannot change your own staff status." };
+  if (aResp.locals.CkSelImperUserSelf)
+    oFlds.CdStaff = { Msg: "You cannot change your own staff status." };
 
-	if (!aResp.locals.CredUser.CkStaffMgr())
-		oFlds.CdStaff = { Msg: "Only IFC managers can change the staff status." };
+  if (!aResp.locals.CredUser.CkStaffMgr())
+    oFlds.CdStaff = { Msg: "Only IFC managers can change the staff status." };
 
-	return oFlds;
+  return oFlds;
 }
 ```
 
@@ -426,11 +426,11 @@ Then, in the view template, the field can be selectively disabled with the `hAtt
 
 ```
 <select name="CdStaff" value="{{CdStaff}}" {{hAttrFldDisab "CdStaff"}}
-	class="custom-select col-md">
-	...
+  class="custom-select col-md">
+  ...
 </select>
 <div class="col-md">
-	{{hDivMsgFldDisab "CdStaff"}}
+  {{hDivMsgFldDisab "CdStaff"}}
 </div>
 ```
 
@@ -535,13 +535,13 @@ Also, though joined records are locked when the containing query specifies `FOR 
 SELECT Vty.QtyOffer, IFNULL(zItCartVty.QtyProm, 0) AS QtyProm
 FROM Vty
 LEFT JOIN (
-	SELECT Vty.IDVty, SUM(ItCart.QtyProm) AS QtyProm
-	FROM Vty
-	JOIN ItCart USING (IDVty)
-	JOIN Cart USING (IDCart)
-	JOIN StApp USING (IDCyc)
-	GROUP BY Vty.IDVty
-	FOR UPDATE
+  SELECT Vty.IDVty, SUM(ItCart.QtyProm) AS QtyProm
+  FROM Vty
+  JOIN ItCart USING (IDVty)
+  JOIN Cart USING (IDCart)
+  JOIN StApp USING (IDCyc)
+  GROUP BY Vty.IDVty
+  FOR UPDATE
 ) AS zItCartVty USING (IDVty)
 WHERE IDVty = :IDVty
 FOR UPDATE
